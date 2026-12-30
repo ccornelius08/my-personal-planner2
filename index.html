@@ -21,13 +21,64 @@ form .btn{margin-top:12px}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.
 .progress{height:9px;border-radius:99px;background:#eee6df;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;background:#b88f88;border-radius:99px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.weekday{text-align:center;font-size:10px;color:var(--muted);font-weight:700;padding:6px 0}.calday{min-height:60px;border:1px solid var(--line);background:#fffdfa;border-radius:10px;padding:6px 2px;text-align:center;color:var(--espresso);cursor:pointer}.calday.selected{background:var(--blush2);border:2px solid #bd938c}.calday.today{box-shadow:inset 0 0 0 1px var(--espresso)}.calday small{display:block;font-size:9px;color:#a16e69;white-space:nowrap;overflow:hidden}.task{display:flex;align-items:center;gap:9px}.task input{width:auto;accent-color:#98746b}.task.done span{text-decoration:line-through;color:var(--muted)}.chart{height:145px;display:flex;align-items:end;gap:8px;padding:12px 4px 0;border-bottom:1px solid var(--line)}.barwrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:0}.bar{width:min(28px,80%);background:#c7a49b;border-radius:7px 7px 2px 2px;min-height:2px}.barwrap small{font-size:9px;color:var(--muted)}.notice{padding:11px 13px;border-radius:12px;background:#f5eee5;color:var(--brown);font-size:12px;margin-bottom:12px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 @media(max-width:560px){.head{align-items:flex-start;flex-direction:column}.datepill{display:none}main{padding:14px 11px 30px}.calday{min-height:49px;font-size:12px}.calday small{font-size:8px}.row{gap:7px}.card{padding:14px}}
+
+[hidden]{display:none!important}
+.syncarea{max-width:1100px;margin:0 auto;padding:14px 15px 0}
+.syncarea .card{margin-bottom:9px}
+#authPanel{max-width:490px;margin:24px auto}
+#authPanel h2{margin-bottom:8px}
+#authPanel .row{flex-wrap:wrap}
+#authPanel .row button{flex:1;min-width:120px}
+#authPanel input{font-size:16px}
+#authMessage,#syncStatus{white-space:pre-wrap;overflow-wrap:anywhere}
+.syncrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.syncbuttons{display:flex;gap:6px;flex-wrap:wrap}
+.syncbuttons .btn{font-size:12px;padding:9px 12px}
+.syncstatus{font-size:13px;color:var(--brown)}
+#conflictPanel{border:1px solid #bd938c}
+#conflictPanel .btn{margin:4px 0}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:560px){.syncarea{padding:10px 11px 0}.syncrow{align-items:flex-start;flex-direction:column}.syncbuttons .btn{white-space:normal}}
 </style></head>
 <body>
 <header><div class="head"><div><div class="eyebrow">Your personal space</div><h1>My Little Planner ♡</h1><p>Make room for the things that matter.</p></div><div class="datepill" id="todayLabel"></div></div></header>
-<nav id="nav">
+
+<div class="syncarea">
+  <section class="card" id="authPanel" aria-labelledby="authTitle">
+    <h2 id="authTitle">Welcome to your little planner ♡</h2>
+    <p class="sub">Sign in with the same account on your phone and tablet.</p>
+    <form id="authForm">
+      <label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="Your planner password">
+      <div class="row"><button class="btn primary" id="signInBtn" type="submit">Sign in</button><button class="btn" id="signUpBtn" type="button">Create account</button></div>
+      <button class="btn" type="button" id="resetBtn">Forgot password?</button>
+    </form>
+    <form id="resetForm" hidden>
+      <label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn primary" type="submit">Set password</button>
+    </form>
+    <p id="authMessage" class="notice" role="status">Connecting to your planner…</p>
+    <button class="btn" id="legacyAuthBackup" hidden>Download previous local entries</button>
+  </section>
+  <section class="card" id="accountPanel" hidden>
+    <div class="syncrow"><div><strong id="accountLabel"></strong><div class="syncstatus" role="status" id="syncStatus">Connecting…</div></div>
+      <div class="syncbuttons"><button class="btn" id="syncNow">Sync now</button><button class="btn" id="exportBtn">Download backup</button><button class="btn" id="signOutBtn">Sign out</button></div>
+    </div>
+    <button class="btn" id="legacyBackup" hidden style="margin-top:10px">Download previous local entries</button>
+    <p class="sub" id="legacyNote" hidden>Older entries from this device are preserved separately. Download them before making changes if you need them.</p>
+  </section>
+  <section class="card tint-blush" id="conflictPanel" hidden>
+    <h3>Two versions need your attention</h3>
+    <p>Your device and cloud both have changes. To avoid replacing your information automatically, download both backups before choosing the version to keep.</p>
+    <div class="syncbuttons"><button class="btn" id="exportLocal">Download device copy</button><button class="btn" id="exportCloud">Download cloud copy</button></div>
+    <div class="syncbuttons"><button class="btn" id="keepCloud">Keep cloud version</button><button class="btn" id="keepDevice">Keep device version</button></div>
+    <p class="sub">Keeping one version replaces the other in your active planner. Backups are JSON files; they can be used to recover records manually.</p>
+  </section>
+</div>
+<nav id="nav" hidden>
 <button class="active" data-view="home">Overview</button><button data-view="calendar">Calendar</button><button data-view="todos">To-do</button><button data-view="notes">Notes</button><button data-view="sales">Product sales</button><button data-view="money">Finances</button><button data-view="bills">Bills</button><button data-view="food">Food log</button><button data-view="shopping">Shopping</button>
 </nav>
-<main>
+<main id="plannerMain" hidden>
 <section class="view active" id="home">
 <h2>Your overview</h2><div class="notice" id="welcome">A fresh page, a clear mind, and one small step at a time.</div>
 <div class="grid">
@@ -68,17 +119,18 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 <section class="view" id="food"><h2>Food log</h2><div class="card"><form id="foodForm"><div class="row"><div><label>Date</label><input id="foodDate" type="date" required></div><div><label>Meal</label><select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div></div><label>Food / drink</label><input id="foodDescription" required placeholder="What did you have?"><div class="row"><div><label>Protein (g), optional</label><input id="foodProtein" type="number" min="0"></div><div><label>Notes, optional</label><input id="foodNotes" placeholder="Portion, mood, etc."></div></div><button class="btn primary">Log food</button></form></div><div class="card"><div class="toolbar"><h3>Food history</h3><span id="proteinToday" class="sub"></span></div><div id="foodList" class="list"></div></div></section>
 
 <section class="view" id="shopping"><h2>Shopping list</h2><div class="card tint-blush"><form id="shoppingForm"><label>Item</label><input id="shoppingItem" required placeholder="Add an item..."><div class="row"><div><label>Category</label><select id="shoppingCategory"><option>Groceries</option><option>Home</option><option>Personal</option><option>Business</option><option>Other</option></select></div><div><label>Estimated cost ($), optional</label><input id="shoppingCost" type="number" min="0" step=".01"></div></div><button class="btn primary">Add to list</button></form></div><div class="card"><div class="toolbar"><h3>Items to get</h3><span class="sub" id="shoppingSummary"></span></div><div id="shoppingList" class="list"></div></div></section>
-</main><footer>My Little Planner · A little more organized, one day at a time ♡<br>Data is stored in this browser on this device. Export a backup regularly.</footer>
+</main><footer>My Little Planner · A little more organized, one day at a time ♡<br>Cloud sync requires an internet connection and the same sign-in on each device. Download a backup regularly.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id), today=()=>new Date().toLocaleDateString('en-CA');
+const $=id=>document.getElementById(id), dateKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'), today=()=>dateKey(new Date());
 const fresh={events:{},todos:[],notes:[],sales:[],goals:[],deposits:[],debts:[],payments:[],bills:[],food:[],shopping:[]};
-let db;try{db={...fresh,...JSON.parse(localStorage.getItem('mlp_v2')||'{}')}}catch{db={...fresh}}
+let db=JSON.parse(JSON.stringify(fresh));
 let calMonth=new Date(),financeMonth=new Date(),selected=today();
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sum=(arr,fn)=>arr.reduce((a,x)=>a+fn(x),0);
-const monthKey=d=>String(d).slice(0,7);
-function save(){localStorage.setItem('mlp_v2',JSON.stringify(db));render()}
+const monthKey=d=>(d instanceof Date?dateKey(d):String(d)).slice(0,7);
+function save(){localChanged();render()}
 function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'});render()}
 window.showView=showView;
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
@@ -87,7 +139,7 @@ function rows(id,items,html,remove){$(id).innerHTML=items.length?items.map((x,i)
 function setDefaults(){['saleDate','depositDate','paymentDate','foodDate','todoDate'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=today()})}
 function monthSum(arr,dateField,amountField,m){return sum(arr.filter(x=>monthKey(x[dateField])===m),x=>Number(x[amountField])||0)}
 function renderCalendar(){const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1),n=new Date(y,m+1,0).getDate();$('monthTitle').textContent=calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="weekday">${x}</div>`).join('');for(let i=0;i<first.getDay();i++)h+='<div></div>';for(let d=1;d<=n;d++){let key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,c=(db.events[key]||[]).length;h+=`<button class="calday ${key===selected?'selected':''} ${key===today()?'today':''}" data-date="${key}">${d}${c?`<small>${c} plan(s)</small>`:''}</button>`}$('calendarGrid').innerHTML=h;$('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected=b.dataset.date;renderCalendar()});$('selectedLabel').textContent='Daily agenda · '+new Date(selected+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});rows('agendaList',db.events[selected]||[],x=>`<strong>${esc(x.time||'Anytime')} · ${esc(x.name)}</strong><small>${esc(x.category)}</small>`,i=>db.events[selected].splice(i,1))}
-$('prevMonth').onclick=()=>{calMonth.setMonth(calMonth.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{calMonth.setMonth(calMonth.getMonth()+1);renderCalendar()};
+$('prevMonth').onclick=()=>{calMonth.setDate(1);calMonth.setMonth(calMonth.getMonth()-1);renderCalendar()};$('nextMonth').onclick=()=>{calMonth.setDate(1);calMonth.setMonth(calMonth.getMonth()+1);renderCalendar()};
 addForm('eventForm',()=>{(db.events[selected]??=[]).push({name:$('eventName').value,time:$('eventTime').value,category:$('eventCategory').value})});
 addForm('todoForm',()=>db.todos.push({date:$('todoDate').value||today(),text:$('todoText').value,done:false}));
 $('todoDate').onchange=renderTodos;
@@ -101,7 +153,7 @@ addForm('paymentForm',()=>{let d=db.debts.find(x=>x.name===$('paymentDebt').valu
 addForm('billForm',()=>db.bills.push({name:$('billName').value,due:$('billDue').value,amount:+$('billAmount').value,repeat:$('billRepeat').value,category:$('billCategory').value,paid:false}));
 addForm('foodForm',()=>db.food.unshift({date:$('foodDate').value,meal:$('foodMeal').value,description:$('foodDescription').value,protein:+$('foodProtein').value||0,notes:$('foodNotes').value}));
 addForm('shoppingForm',()=>db.shopping.push({item:$('shoppingItem').value,category:$('shoppingCategory').value,cost:+$('shoppingCost').value||0,done:false}));
-function render(){let m=monthKey(today()),sales=monthSum(db.sales,'date','price',m),savings=sum(db.goals,x=>x.balance),debt=sum(db.debts,x=>x.balance);
+function render(){let m=monthKey(today()),sales=sum(db.sales.filter(x=>monthKey(x.date)===m),x=>x.qty*x.price),savings=sum(db.goals,x=>x.balance),debt=sum(db.debts,x=>x.balance);
 $('dashSales').textContent=money(sales);$('dashSavings').textContent=money(savings);$('dashDebt').textContent=money(debt);$('dashBills').textContent=db.bills.filter(x=>!x.paid).length;$('dashRevenue').textContent=money(sales);$('dashSavedMonth').textContent=money(monthSum(db.deposits,'date','amount',m));$('dashPaidMonth').textContent=money(monthSum(db.payments,'date','amount',m));
 let tasks=db.todos.filter(x=>x.date===today());$('dashTasks').innerHTML=tasks.length?tasks.slice(0,4).map(x=>`<div class="sub">${x.done?'✓':'○'} ${esc(x.text)}</div>`).join(''):'<div class="sub">No tasks added for today.</div>';
 let events=db.events[today()]||[];$('dashEvents').innerHTML=events.length?events.slice(0,4).map(x=>`<div class="sub">${esc(x.time||'Anytime')} · ${esc(x.name)}</div>`).join(''):'<div class="sub">Nothing scheduled today.</div>';
@@ -110,14 +162,235 @@ $('salesMonth').textContent=money(sales);$('salesCount').textContent=db.sales.le
 rows('salesList',db.sales,x=>`<strong>${esc(x.product)} · ${money(x.qty*x.price)}</strong><small>${esc(x.date)} · ${x.qty} × ${money(x.price)} · Est. product cost ${money(x.qty*x.cost)}${x.note?' · '+esc(x.note):''}</small>`,i=>db.sales.splice(i,1));
 renderFinance();
 rows('debtList',db.debts,x=>`<strong>${esc(x.name)} · ${money(x.balance)}</strong><small>${x.apr?x.apr+'% APR · ':''}${x.minimum?money(x.minimum)+' minimum / month':''}</small>`,i=>db.debts.splice(i,1));
-$('paymentDebt').innerHTML=db.debts.map(x=>`<option>${esc(x.name)}</option>`).join('');$('depositGoal').innerHTML=db.goals.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+let oldDebt=$('paymentDebt').value,oldGoal=$('depositGoal').value;$('paymentDebt').innerHTML=db.debts.map(x=>`<option>${esc(x.name)}</option>`).join('');$('depositGoal').innerHTML=db.goals.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');if([...$('paymentDebt').options].some(o=>o.value===oldDebt))$('paymentDebt').value=oldDebt;if([...$('depositGoal').options].some(o=>o.value===oldGoal))$('depositGoal').value=oldGoal;
 rows('billsList',db.bills,x=>`<strong>${esc(x.name)} · ${money(x.amount)}</strong><small>Due ${esc(x.due)} · ${esc(x.category)} · ${x.paid?'Paid':'Unpaid'}${x.repeat!=='none'?' · '+x.repeat:''}</small><button class="btn" data-paid="${db.bills.indexOf(x)}">${x.paid?'Mark unpaid':'Mark paid'}</button>`,i=>db.bills.splice(i,1));$('billsList').querySelectorAll('[data-paid]').forEach(b=>b.onclick=()=>{db.bills[+b.dataset.paid].paid=!db.bills[+b.dataset.paid].paid;save()});
 let f=db.food.filter(x=>x.date===today());$('proteinToday').textContent='Today: '+sum(f,x=>x.protein)+'g protein';rows('foodList',db.food,x=>`<strong>${esc(x.meal)} · ${esc(x.description)}</strong><small>${esc(x.date)} · ${x.protein}g protein ${x.notes?'· '+esc(x.notes):''}</small>`,i=>db.food.splice(i,1));
 let open=db.shopping.filter(x=>!x.done),done=db.shopping.filter(x=>x.done);$('shoppingSummary').textContent=open.length+' remaining · '+done.length+' checked';$('shoppingList').innerHTML=db.shopping.length?db.shopping.map(x=>{let i=db.shopping.indexOf(x);return `<div class="entry task ${x.done?'done':''}"><label style="margin:0;display:flex;align-items:center;gap:8px"><input type="checkbox" data-shop="${i}" ${x.done?'checked':''}><span><strong>${esc(x.item)}</strong><small>${esc(x.category)} · ${x.cost?money(x.cost):'No estimate'}</small></span></label><button data-shopdel="${i}">Remove</button></div>`}).join(''):'<div class="sub">Your shopping list is empty.</div>';$('shoppingList').querySelectorAll('[data-shop]').forEach(c=>c.onchange=()=>{db.shopping[+c.dataset.shop].done=c.checked;save()});$('shoppingList').querySelectorAll('[data-shopdel]').forEach(b=>b.onclick=()=>{db.shopping.splice(+b.dataset.shopdel,1);save()});
 renderCalendar();renderTodos()}
 function renderFinance(){let m=monthKey(new Date(financeMonth.getFullYear(),financeMonth.getMonth(),1));$('financeMonth').textContent=financeMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});let s=db.sales.filter(x=>monthKey(x.date)===m),rev=sum(s,x=>x.qty*x.price),cost=sum(s,x=>x.qty*x.cost);$('finRevenue').textContent=money(rev);$('finCosts').textContent=money(cost);$('finProfit').textContent=money(rev-cost);$('finSavings').textContent=money(monthSum(db.deposits,'date','amount',m));$('finDebtPaid').textContent=money(monthSum(db.payments,'date','amount',m));
-let now=new Date(financeMonth.getFullYear(),financeMonth.getMonth(),1),months=Array.from({length:6},(_,i)=>new Date(now.getFullYear(),now.getMonth()-5+i,1)),vals=months.map(d=>monthSum(db.sales,'date','amount',monthKey(d)));let max=Math.max(1,...vals);$('salesChart').innerHTML=months.map((d,i)=>`<div class="barwrap"><div class="bar" style="height:${Math.max(3,vals[i]/max*100)}%"></div><small>${d.toLocaleDateString(undefined,{month:'short'})}</small></div>`).join('');
+let now=new Date(financeMonth.getFullYear(),financeMonth.getMonth(),1),months=Array.from({length:6},(_,i)=>new Date(now.getFullYear(),now.getMonth()-5+i,1)),vals=months.map(d=>sum(db.sales.filter(x=>monthKey(x.date)===monthKey(d)),x=>x.qty*x.price));let max=Math.max(1,...vals);$('salesChart').innerHTML=months.map((d,i)=>`<div class="barwrap"><div class="bar" style="height:${Math.max(3,vals[i]/max*100)}%"></div><small>${d.toLocaleDateString(undefined,{month:'short'})}</small></div>`).join('');
 $('goalsList').innerHTML=db.goals.length?db.goals.map((g,i)=>{let pct=Math.min(100,g.target?g.balance/g.target*100:0);return `<div class="entry" style="display:block"><div class="toolbar"><strong>${esc(g.name)}</strong><span>${money(g.balance)} / ${money(g.target)}</span></div><div class="progress"><span style="width:${pct}%"></span></div><small>${Math.round(pct)}% of goal</small><button data-goalremove="${i}">Remove goal</button></div>`}).join(''):'<div class="sub">Create a savings goal to see your progress.</div>';$('goalsList').querySelectorAll('[data-goalremove]').forEach(b=>b.onclick=()=>{let g=db.goals.splice(+b.dataset.goalremove,1)[0];db.deposits=db.deposits.filter(x=>x.goal!==g.name);save()})}
-$('prevFinance').onclick=()=>{financeMonth.setMonth(financeMonth.getMonth()-1);renderFinance()};$('nextFinance').onclick=()=>{financeMonth.setMonth(financeMonth.getMonth()+1);renderFinance()};
+$('prevFinance').onclick=()=>{financeMonth.setDate(1);financeMonth.setMonth(financeMonth.getMonth()-1);renderFinance()};$('nextFinance').onclick=()=>{financeMonth.setDate(1);financeMonth.setMonth(financeMonth.getMonth()+1);renderFinance()};
 $('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});setDefaults();render();
+
+// Cloud synchronization: keep the original v2 storage intact and keep separate,
+// account-scoped working copies. Use conditional writes rather than blind upserts.
+const CLOUD_URL='https://geedlubzzlrorpspfyoy.supabase.co';
+const CLOUD_PUBLIC_KEY='sb_publishable_lKzU3lsYdvVQWiukpXfhfg_ahCJZQ1R';
+const clone=x=>JSON.parse(JSON.stringify(x));
+function normalize(value){
+  const result=clone(fresh);
+  if(value&&typeof value==='object'){
+    for(const key of Object.keys(fresh)){
+      if(key==='events'){
+        if(value.events&&typeof value.events==='object'&&!Array.isArray(value.events))
+          for(const [day,items] of Object.entries(value.events)) if(/^\d{4}-\d{2}-\d{2}$/.test(day)&&Array.isArray(items)) result.events[day]=items.filter(x=>x&&typeof x==='object');
+      }else if(Array.isArray(value[key]))result[key]=value[key].filter(x=>x&&typeof x==='object');
+    }
+  }
+  return result;
+}
+function stable(value){
+  if(Array.isArray(value))return '['+value.map(stable).join(',')+']';
+  if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stable(value[k])).join(',')+'}';
+  return JSON.stringify(value);
+}
+const equal=(a,b)=>stable(a)===stable(b);
+function readLocal(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+const legacy=normalize(readLocal('mlp_v2'));
+const hasLegacy=Object.keys(legacy).some(k=>k==='events'?Object.values(legacy.events).some(a=>a.length):legacy[k].length);
+let cloud=null, account=null, version=null, pending=false, ready=false, conflict=null, busy=false, timer=null, epoch=0, recovery=false, cacheWarning=false;
+const accountKey=()=>account?'mlp_cloud_v3:'+account.id:null;
+function cache(){
+  if(!account)return;
+  try{localStorage.setItem(accountKey(),JSON.stringify({data:db,version,pending}));cacheWarning=false;}
+  catch{cacheWarning=true;}
+}
+function status(message){$('syncStatus').textContent=message+(cacheWarning?' · Device backup could not be saved; download a backup.':'')}
+function showPlanner(visible){$('plannerMain').hidden=!visible;$('nav').hidden=!visible}
+function syncLater(delay=400){clearTimeout(timer);timer=setTimeout(()=>sync(),delay)}
+function localChanged(){
+  if(!ready||!account)return;
+  pending=true;cache();status('Saving changes…');syncLater();
+}
+function showConflict(row){
+  conflict=row||{data:null,updated_at:null};
+  $('conflictPanel').hidden=false;
+  status('Sync paused: changes on both devices.');
+  showPlanner(false);
+}
+function acceptCloud(row){
+  db=normalize(row?.data);version=row?.updated_at||null;pending=false;cache();
+  render();status('Synced just now ✓');
+}
+async function fetchRow(id){
+  const {data,error}=await cloud.from('planner_data').select('data,updated_at').eq('user_id',id).maybeSingle();
+  if(error)throw error;return data;
+}
+function onlineError(error){
+  const detail=error?.message||'Could not connect.';
+  status((pending?'Changes saved on this device; waiting to sync. ':'Unable to sync. ')+detail);
+}
+async function sync(){
+  if(!account||!ready||busy||conflict||recovery)return;
+  busy=true;const token=epoch,id=account.id;
+  try{
+    const row=await fetchRow(id);if(token!==epoch)return;
+    if(pending){
+      // A prior upload may have succeeded even if its response was lost.
+      if(row&&equal(normalize(row.data),db)){
+        version=row.updated_at;pending=false;cache();status('Synced just now ✓');return;
+      }
+      if((row?.updated_at||null)!==version){showConflict(row);return;}
+      const snapshot=clone(db), next=new Date(Math.max(Date.now(),version?Date.parse(version)+1:0)).toISOString();
+      const fields={data:snapshot,updated_at:next};
+      let result;
+      if(version===null){
+        result=await cloud.from('planner_data').insert({user_id:id,...fields}).select('updated_at').single();
+      }else{
+        result=await cloud.from('planner_data').update(fields).eq('user_id',id).eq('updated_at',version).select('updated_at').maybeSingle();
+      }
+      if(token!==epoch)return;
+      if(result.error){
+        if(result.error.code==='23505'){const latest=await fetchRow(id);if(token===epoch)showConflict(latest);return;}
+        throw result.error;
+      }
+      if(!result.data){const latest=await fetchRow(id);if(token===epoch)showConflict(latest);return;}
+      version=result.data.updated_at;pending=!equal(snapshot,db);cache();
+      status(pending?'Saving new changes…':'Synced just now ✓');
+      if(pending)syncLater();
+    }else if((row?.updated_at||null)!==version){acceptCloud(row);}
+    else status('Up to date ✓');
+  }catch(error){if(token===epoch)onlineError(error);}
+  finally{if(token===epoch)busy=false;}
+}
+async function openAccount(user){
+  if(recovery||!user)return;
+  if(account?.id===user.id)return;
+  const token=++epoch;account=user;version=null;pending=false;ready=false;busy=false;conflict=null;cacheWarning=false;
+  $('authPanel').hidden=true;$('accountPanel').hidden=false;$('conflictPanel').hidden=true;
+  $('accountLabel').textContent=user.email||'Your account';
+  $('legacyBackup').hidden=!hasLegacy;$('legacyNote').hidden=!hasLegacy;
+  $('syncNow').disabled=true;$('exportBtn').disabled=true;
+  showPlanner(false);status('Loading your private planner…');
+  const saved=readLocal(accountKey());
+  if(saved&&saved.data){db=normalize(saved.data);version=saved.version||null;pending=!!saved.pending;}
+  else db=normalize(null);
+  try{
+    const row=await fetchRow(user.id);if(token!==epoch)return;
+    if(saved&&pending){
+      if(row&&equal(normalize(row.data),db)){acceptCloud(row);}
+      else if((row?.updated_at||null)!==version){ready=true;showConflict(row);}
+    }else if(row){acceptCloud(row);}
+    else if(saved&&saved.version){ready=true;showConflict(null);}
+    else{
+      // On the first cloud setup only, let the user explicitly import previous device entries.
+      if(hasLegacy&&confirm('Import your previous planner entries from this device into your new cloud account? Your original local copy will be kept.')){
+        db=clone(legacy);pending=true;version=null;cache();
+      }else{db=normalize(null);version=null;pending=true;cache();}
+    }
+    ready=true;render();
+    if(!conflict){showPlanner(true);syncLater(0);}
+  }catch(error){
+    if(token!==epoch)return;
+    if(saved&&saved.data){ready=true;showPlanner(true);render();onlineError(error);}
+    else{ready=false;status('Could not load your cloud planner. Check your connection and tap Sync now. '+(error?.message||''));}
+  }finally{
+    if(token===epoch){$('syncNow').disabled=false;$('exportBtn').disabled=!ready;}
+  }
+}
+function closeAccount(){
+  ++epoch;clearTimeout(timer);account=null;ready=false;busy=false;pending=false;conflict=null;version=null;db=normalize(null);
+  showPlanner(false);$('accountPanel').hidden=true;$('conflictPanel').hidden=true;$('authPanel').hidden=false;
+  $('authPassword').value='';$('authMessage').textContent='Sign in to open your planner.';
+  document.querySelectorAll('#plannerMain form').forEach(f=>f.reset());setDefaults();render();
+}
+function downloadData(data,label){
+  const blob=new Blob([JSON.stringify({format:'my-little-planner-backup-v3',savedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-little-planner-'+label+'-'+today()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$('exportBtn').onclick=()=>downloadData(db,'backup');
+$('legacyAuthBackup').hidden=!hasLegacy;
+$('legacyAuthBackup').onclick=$('legacyBackup').onclick=()=>downloadData(legacy,'previous-local');
+$('exportLocal').onclick=()=>downloadData(db,'device-copy');
+$('exportCloud').onclick=()=>downloadData(normalize(conflict?.data),'cloud-copy');
+$('keepCloud').onclick=()=>{
+  if(!confirm('Replace the working device copy with the cloud version? Download a device backup first if needed.'))return;
+  const row=conflict;conflict=null;$('conflictPanel').hidden=true;acceptCloud(row);showPlanner(true);syncLater(0);
+};
+$('keepDevice').onclick=()=>{
+  if(!confirm('Replace the cloud planner with this device copy? Download a cloud backup first if needed.'))return;
+  version=conflict?.updated_at||null;pending=true;conflict=null;$('conflictPanel').hidden=true;cache();showPlanner(true);render();syncLater(0);
+};
+$('syncNow').onclick=()=>{
+  if(!ready&&account){const user=account;account=null;openAccount(user);}
+  else sync();
+};
+$('signOutBtn').onclick=async()=>{
+  if(pending&&!confirm('Some changes are not synced yet. They will stay in this browser if local storage is available. Sign out anyway?'))return;
+  if(!cloud)return;
+  try{const {error}=await cloud.auth.signOut({scope:'local'});if(error)throw error;closeAccount();}
+  catch(error){status('Could not sign out: '+error.message);}
+};
+const authMessage=s=>$('authMessage').textContent=s;
+const redirect=location.origin+location.pathname;
+function authBusy(value){['signInBtn','signUpBtn','resetBtn'].forEach(id=>$(id).disabled=value)}
+async function authAction(mode){
+  if(!cloud)return;
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  if(!$('authEmail').reportValidity())return;
+  if(mode!=='reset'&&!$('authPassword').reportValidity())return;
+  if(mode==='signup'&&password.length<8){authMessage('Choose a password with at least 8 characters.');return;}
+  authBusy(true);authMessage('One moment…');
+  try{
+    if(mode==='reset'){
+      const {error}=await cloud.auth.resetPasswordForEmail(email,{redirectTo:redirect});if(error)throw error;
+      authMessage('If an account exists at that email, check your inbox for a password reset link.');
+    }else{
+      const result=mode==='signup'?await cloud.auth.signUp({email,password,options:{emailRedirectTo:redirect}}):await cloud.auth.signInWithPassword({email,password});
+      if(result.error)throw result.error;
+      if(result.data.session){$('authPassword').value='';openAccount(result.data.session.user);}
+      else authMessage('Check your email to confirm your account, then return here and sign in.');
+    }
+  }catch(error){authMessage(error.message||'Unable to connect.');}
+  finally{authBusy(false)}
+}
+$('authForm').onsubmit=e=>{e.preventDefault();authAction('signin')};
+$('signUpBtn').onclick=()=>authAction('signup');
+$('resetBtn').onclick=()=>authAction('reset');
+function startRecovery(){
+  recovery=true;++epoch;clearTimeout(timer);account=null;ready=false;busy=false;conflict=null;pending=false;showPlanner(false);$('conflictPanel').hidden=true;$('accountPanel').hidden=true;$('authPanel').hidden=false;
+  $('authForm').hidden=true;$('resetForm').hidden=false;authMessage('Choose your new password.');
+}
+$('resetForm').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const {data,error}=await cloud.auth.updateUser({password:$('newPassword').value});if(error)throw error;
+    recovery=false;$('resetForm').hidden=true;$('authForm').hidden=false;$('newPassword').value='';
+    authMessage('Password updated.');openAccount(data.user);
+  }catch(error){authMessage(error.message);}
+};
+async function initCloud(){
+  if(!window.supabase){authMessage('Unable to load the cloud sign-in service. Check your internet connection and refresh.');authBusy(true);return;}
+  try{
+    cloud=window.supabase.createClient(CLOUD_URL,CLOUD_PUBLIC_KEY);
+    cloud.auth.onAuthStateChange((event,session)=>{
+      // Schedule async work outside the auth callback to avoid a client lock.
+      setTimeout(()=>{
+        if(event==='PASSWORD_RECOVERY'){startRecovery();return;}
+        if(event==='SIGNED_OUT'){recovery=false;$('authForm').hidden=false;$('resetForm').hidden=true;closeAccount();return;}
+        if(session?.user&&!recovery)openAccount(session.user);
+      },0);
+    });
+    const {data,error}=await cloud.auth.getSession();
+    if(error)throw error;
+    if(data.session&&!recovery&&!location.hash.includes('type=recovery'))openAccount(data.session.user);
+    else if(!recovery)authMessage('Sign in, or create your account the first time.');
+  }catch(error){authMessage('Could not connect: '+error.message);}
+}
+setInterval(()=>{if(document.visibilityState==='visible')sync()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+window.addEventListener('online',()=>sync());
+initCloud();
+
 </script></body></html>
